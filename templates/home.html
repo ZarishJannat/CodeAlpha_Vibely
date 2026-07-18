@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Home Feed - Vibely{% endblock %}
+
+{% block content %}
+<div class="home-container">
+    <div class="home-sidebar">
+        <div class="sidebar-section">
+            <h3>Suggested Users</h3>
+            {% for suggested_user in suggested_users %}
+            <div class="suggested-user">
+                <img src="{{ suggested_user.profile_picture_url }}" alt="{{ suggested_user.username }}" class="suggested-avatar">
+                <div class="suggested-info">
+                    <a href="{% url 'profile' suggested_user.username %}" class="suggested-username">{{ suggested_user.username }}</a>
+                    <p class="suggested-bio">{{ suggested_user.bio|truncatewords:8 }}</p>
+                </div>
+                <button class="btn-follow" data-username="{{ suggested_user.username }}">Follow</button>
+            </div>
+            {% empty %}
+            <p>No suggested users available</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="home-feed">
+        {% for post in page_obj %}
+        <div class="post-card" data-post-id="{{ post.id }}">
+            <div class="post-header">
+                <img src="{{ post.user.profile_picture_url }}" alt="{{ post.user.username }}" class="post-avatar">
+                <div class="post-user-info">
+                    <a href="{% url 'profile' post.user.username %}" class="post-username">{{ post.user.username }}</a>
+                    <span class="post-time">{{ post.created_at|timesince }} ago</span>
+                </div>
+                <div class="post-header-actions">
+                    {% if post.user != request.user %}
+                    <button class="btn-follow-post {% if post.is_following %}following{% endif %}" data-username="{{ post.user.username }}">
+                        {% if post.is_following %}Following{% else %}Follow{% endif %}
+                    </button>
+                    {% else %}
+                    <div class="post-menu">
+                        <button class="btn-menu" onclick="togglePostMenu({{ post.id }})">
+                            <i class="fas fa-ellipsis-h"></i>
+                        </button>
+                        <div class="post-menu-dropdown" id="post-menu-{{ post.id }}">
+                            <a href="{% url 'edit_post' post.id %}" class="menu-item">
+                                <i class="fas fa-edit"></i> Edit Post
+                            </a>
+                            <a href="{% url 'delete_post' post.id %}" class="menu-item menu-item-danger">
+                                <i class="fas fa-trash"></i> Delete Post
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="post-content">
+                {% if post.content_type == 'image' and post.image %}
+                <img src="{{ post.image.url }}" alt="Post image" class="post-image">
+                {% elif post.content_type == 'video' and post.video %}
+                <video controls class="post-video">
+                    <source src="{{ post.video.url }}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                {% elif post.content_type == 'text' and post.content %}
+                {% if 'http' in post.content %}
+                <img src="{{ post.content }}" alt="Post image" class="post-image">
+                {% else %}
+                <p class="post-text">{{ post.content }}</p>
+                {% endif %}
+                {% endif %}
+                
+                {% if post.caption %}
+                <p class="post-caption">{{ post.caption }}</p>
+                {% endif %}
+            </div>
+
+            <div class="post-actions">
+                <button class="btn-action btn-like {% if post.is_liked %}liked{% endif %}" data-post-id="{{ post.id }}">
+                    <i class="fas fa-heart"></i>
+                    <span class="like-count">{{ post.likes_count }}</span>
+                </button>
+                <button class="btn-action btn-comment" data-post-id="{{ post.id }}">
+                    <i class="fas fa-comment"></i>
+                    <span class="comment-count">{{ post.comments_count }}</span>
+                </button>
+                <button class="btn-action btn-share">
+                    <i class="fas fa-share"></i>
+                </button>
+                <button class="btn-action btn-save">
+                    <i class="fas fa-bookmark"></i>
+                </button>
+            </div>
+
+            <div class="post-comments-section">
+                <div class="comments-list" id="comments-{{ post.id }}">
+                    {% for comment in post.comments.all|slice:":3" %}
+                    <div class="comment">
+                        <img src="{{ comment.user.profile_picture_url }}" alt="{{ comment.user.username }}" class="comment-avatar">
+                        <div class="comment-content">
+                            <a href="{% url 'profile' comment.user.username %}" class="comment-username">{{ comment.user.username }}</a>
+                            <p class="comment-text">{{ comment.content }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <form class="comment-form" data-post-id="{{ post.id }}">
+                    {% csrf_token %}
+                    <input type="text" name="content" placeholder="Add a comment..." class="comment-input" required>
+                    <button type="submit" class="btn-comment-submit">Post</button>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <i class="fas fa-inbox fa-3x"></i>
+            <h2>No posts yet</h2>
+            <p>Follow some users to see their posts in your feed!</p>
+        </div>
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <div class="pagination">
+            <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary">Load More</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="home-sidebar-right">
+        <div class="sidebar-section">
+            <h3>Trending Hashtags</h3>
+            <div class="trending-hashtags">
+                <a href="#" class="hashtag">#explore</a>
+                <a href="#" class="hashtag">#fitness</a>
+                <a href="#" class="hashtag">#coding</a>
+                <a href="#" class="hashtag">#foodie</a>
+                <a href="#" class="hashtag">#music</a>
+                <a href="#" class="hashtag">#art</a>
+                <a href="#" class="hashtag">#gaming</a>
+                <a href="#" class="hashtag">#fashion</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

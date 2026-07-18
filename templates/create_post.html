@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Post - Vibely{% endblock %}
+
+{% block content %}
+<div class="create-post-container">
+    <div class="create-post-card">
+        <h1>Create Post</h1>
+        <form method="POST" action="{% url 'create_post' %}" enctype="multipart/form-data" class="create-post-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="content_type">Post Type</label>
+                <select id="content_type" name="content_type" class="form-control">
+                    <option value="text">Text Post</option>
+                    <option value="image">Image Post</option>
+                    <option value="video">Video Post</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="text-content-group">
+                <label for="content">Content</label>
+                <textarea id="content" name="content" rows="4" placeholder="What's on your mind?"></textarea>
+            </div>
+
+            <div class="form-group" id="image-upload-group" style="display: none;">
+                <label for="image">Image</label>
+                <div class="image-upload-area">
+                    <input type="file" id="image" name="image" accept="image/*" class="image-input">
+                    <div class="upload-placeholder" id="image-placeholder">
+                        <i class="fas fa-cloud-upload-alt fa-3x"></i>
+                        <p>Click to upload an image</p>
+                    </div>
+                    <img id="image-preview" class="image-preview" style="display: none;">
+                </div>
+            </div>
+
+            <div class="form-group" id="video-upload-group" style="display: none;">
+                <label for="video">Video</label>
+                <div class="image-upload-area">
+                    <input type="file" id="video" name="video" accept="video/*" class="image-input">
+                    <div class="upload-placeholder" id="video-placeholder">
+                        <i class="fas fa-cloud-upload-alt fa-3x"></i>
+                        <p>Click to upload a video</p>
+                    </div>
+                    <video id="video-preview" class="video-preview" controls style="display: none;"></video>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="caption">Caption</label>
+                <textarea id="caption" name="caption" rows="3" placeholder="Add a caption with #hashtags" maxlength="500"></textarea>
+                <small class="char-counter"><span id="caption-count">0</span>/500</small>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'home' %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Post</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Content type change handler
+document.getElementById('content_type').addEventListener('change', function(e) {
+    const type = e.target.value;
+    
+    document.getElementById('text-content-group').style.display = type === 'text' ? 'block' : 'none';
+    document.getElementById('image-upload-group').style.display = type === 'image' ? 'block' : 'none';
+    document.getElementById('video-upload-group').style.display = type === 'video' ? 'block' : 'none';
+});
+
+// Image upload handler
+document.getElementById('image').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('image-preview').src = e.target.result;
+            document.getElementById('image-preview').style.display = 'block';
+            document.getElementById('image-placeholder').style.display = 'none';
+        }
+        reader.readAsDataURL(file);
+    }
+});
+
+// Video upload handler
+document.getElementById('video').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const url = URL.createObjectURL(file);
+        document.getElementById('video-preview').src = url;
+        document.getElementById('video-preview').style.display = 'block';
+        document.getElementById('video-placeholder').style.display = 'none';
+    }
+});
+
+// Caption character counter
+document.getElementById('caption').addEventListener('input', function(e) {
+    document.getElementById('caption-count').textContent = e.target.value.length;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - Vibely{% endblock %}
+
+{% block content %}
+<div class="notifications-container">
+    <div class="notifications-header">
+        <h1>Notifications</h1>
+        {% if unread_count > 0 %}
+        <span class="unread-badge">{{ unread_count }} new</span>
+        {% endif %}
+    </div>
+
+    <div class="notifications-list">
+        {% for notification in notifications %}
+        <div class="notification-item {% if not notification.is_read %}unread{% endif %}">
+            <img src="{{ notification.sender.profile_picture_url }}" alt="{{ notification.sender.username }}" class="notification-avatar">
+            <div class="notification-content">
+                <p class="notification-text">
+                    <a href="{% url 'profile' notification.sender.username %}" class="notification-username">{{ notification.sender.username }}</a>
+                    {% if notification.notification_type == 'follow' %}
+                    started following you
+                    {% elif notification.notification_type == 'like' %}
+                    liked your post
+                    {% elif notification.notification_type == 'comment' %}
+                    commented on your post
+                    {% endif %}
+                </p>
+                <span class="notification-time">{{ notification.created_at|timesince }} ago</span>
+            </div>
+            <div class="notification-action">
+                {% if notification.notification_type == 'follow' %}
+                <a href="{% url 'profile' notification.sender.username %}" class="btn btn-secondary btn-sm">View Profile</a>
+                {% elif notification.post %}
+                <a href="#" class="btn btn-secondary btn-sm">View Post</a>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <i class="fas fa-bell-slash fa-3x"></i>
+            <h2>No notifications</h2>
+            <p>You're all caught up!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

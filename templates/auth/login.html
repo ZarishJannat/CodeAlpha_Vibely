@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Vibely{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Welcome to Vibely</h1>
+            <p>Connect with friends and share your moments</p>
+        </div>
+        <form method="POST" action="{% url 'login' %}" class="auth-form" novalidate>
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Login</button>
+        </form>
+        <div class="auth-footer">
+            <p>Don't have an account? <a href="{% url 'signup' %}">Sign up</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Override any global form validation for auth forms
+document.querySelector('.auth-form').addEventListener('submit', function(e) {
+    // Allow the form to submit normally
+    return true;
+});
+</script>
+{% endblock %}

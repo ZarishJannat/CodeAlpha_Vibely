@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - Vibely{% endblock %}
+
+{% block content %}
+<div class="edit-profile-container">
+    <div class="edit-profile-card">
+        <h1>Edit Profile</h1>
+        <form method="POST" action="{% url 'edit_profile' %}" enctype="multipart/form-data" class="edit-profile-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="bio">Bio</label>
+                <textarea id="bio" name="bio" rows="4" maxlength="500">{{ user.bio }}</textarea>
+                <small class="char-counter"><span id="bio-count">{{ user.bio|length }}</span>/500</small>
+            </div>
+
+            <div class="form-group">
+                <label for="profile_picture">Profile Picture</label>
+                <div class="image-upload">
+                    <img src="{{ user.profile_picture_url }}" alt="Current profile picture" class="current-image" id="profile-preview">
+                    <input type="file" id="profile_picture" name="profile_picture" accept="image/*" class="image-input">
+                    <label for="profile_picture" class="btn btn-secondary">
+                        <i class="fas fa-camera"></i> Change Profile Picture
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="cover_image">Cover Image</label>
+                <div class="image-upload">
+                    {% if user.cover_image %}
+                    <img src="{{ user.cover_image.url }}" alt="Current cover image" class="current-image" id="cover-preview">
+                    {% else %}
+                    <div class="current-image placeholder" id="cover-preview">No cover image</div>
+                    {% endif %}
+                    <input type="file" id="cover_image" name="cover_image" accept="image/*" class="image-input">
+                    <label for="cover_image" class="btn btn-secondary">
+                        <i class="fas fa-camera"></i> Change Cover Image
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'profile' user.username %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// File preview handlers only - no form submission interference
+document.getElementById('profile_picture').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('profile-preview').src = e.target.result;
+        }
+        reader.readAsDataURL(file);
+    }
+});
+
+document.getElementById('cover_image').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('cover-preview');
+            if (preview.tagName.toLowerCase() === 'img') {
+                preview.src = e.target.result;
+            } else {
+                preview.textContent = file.name;
+            }
+            preview.classList.remove('placeholder');
+        }
+        reader.readAsDataURL(file);
+    }
+});
+
+document.getElementById('bio').addEventListener('input', function(e) {
+    document.getElementById('bio-count').textContent = e.target.value.length;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Post - Vibely{% endblock %}
+
+{% block content %}
+<div class="edit-post-container">
+    <div class="edit-post-card">
+        <h1>Edit Post</h1>
+        <form method="POST" action="{% url 'edit_post' post.id %}" enctype="multipart/form-data" class="edit-post-form" novalidate>
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="caption">Caption</label>
+                <textarea id="caption" name="caption" rows="4" maxlength="500">{{ post.caption }}</textarea>
+                <small class="char-counter"><span id="caption-count">{{ post.caption|length }}</span>/500</small>
+            </div>
+
+            <div class="form-group">
+                <label for="image">Change Image (optional)</label>
+                <div class="image-upload-area">
+                    <input type="file" id="image" name="image" accept="image/*" class="image-input">
+                    {% if post.image %}
+                    <img src="{{ post.image.url }}" alt="Current image" class="image-preview" id="image-preview" style="display: block;">
+                    {% else %}
+                    <div class="upload-placeholder" id="image-placeholder">
+                        <i class="fas fa-cloud-upload-alt fa-3x"></i>
+                        <p>Click to upload a new image</p>
+                    </div>
+                    <img id="image-preview" class="image-preview" style="display: none;">
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="video">Change Video (optional)</label>
+                <div class="image-upload-area">
+                    <input type="file" id="video" name="video" accept="video/*" class="image-input">
+                    {% if post.video %}
+                    <video src="{{ post.video.url }}" class="video-preview" id="video-preview" controls style="display: block;"></video>
+                    {% else %}
+                    <div class="upload-placeholder" id="video-placeholder">
+                        <i class="fas fa-cloud-upload-alt fa-3x"></i>
+                        <p>Click to upload a new video</p>
+                    </div>
+                    <video id="video-preview" class="video-preview" controls style="display: none;"></video>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'home' %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Override form validation for edit post form
+document.querySelector('.edit-post-form').addEventListener('submit', function(e) {
+    // Allow the form to submit normally
+    return true;
+});
+
+document.getElementById('caption').addEventListener('input', function(e) {
+    document.getElementById('caption-count').textContent = e.target.value.length;
+});
+
+document.getElementById('image').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('image-preview').src = e.target.result;
+            document.getElementById('image-preview').style.display = 'block';
+            const placeholder = document.getElementById('image-placeholder');
+            if (placeholder) placeholder.style.display = 'none';
+        }
+        reader.readAsDataURL(file);
+    }
+});
+
+document.getElementById('video').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const url = URL.createObjectURL(file);
+        document.getElementById('video-preview').src = url;
+        document.getElementById('video-preview').style.display = 'block';
+        const placeholder = document.getElementById('video-placeholder');
+        if (placeholder) placeholder.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

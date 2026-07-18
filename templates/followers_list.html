@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - {{ profile_user.username }}{% endblock %}
+
+{% block content %}
+<div class="followers-container">
+    <div class="followers-header">
+        <a href="{% url 'profile' profile_user.username %}" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Back to Profile
+        </a>
+        <h1>{{ profile_user.username }}'s {{ title }}</h1>
+        <span class="followers-count">{{ users|length }} users</span>
+    </div>
+
+    <div class="followers-list">
+        {% for user in users %}
+        <div class="follower-item">
+            <img src="{{ user.profile_picture_url }}" alt="{{ user.username }}" class="follower-avatar">
+            <div class="follower-info">
+                <a href="{% url 'profile' user.username %}" class="follower-username">{{ user.username }}</a>
+                <p class="follower-bio">{{ user.bio|truncatewords:10 }}</p>
+                <div class="follower-stats">
+                    <span>{{ user.followers_count }} followers</span>
+                    <span>{{ user.posts_count }} posts</span>
+                </div>
+            </div>
+            {% if user != request.user %}
+            <button class="btn-follow {% if user.is_following %}following{% endif %}" data-username="{{ user.username }}">
+                {% if user.is_following %}Following{% else %}Follow{% endif %}
+            </button>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <i class="fas fa-users fa-3x"></i>
+            <h2>No {{ title|lower }} yet</h2>
+            <p>Be the first to {{ title|lower }} {{ profile_user.username }}!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

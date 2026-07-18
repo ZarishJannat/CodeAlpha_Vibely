@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }} - Vibely{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <div class="cover-image">
+            {% if profile_user.cover_image %}
+            <img src="{{ profile_user.cover_image.url }}" alt="Cover image">
+            {% else %}
+            <div class="cover-placeholder"></div>
+            {% endif %}
+        </div>
+        <div class="profile-info">
+            <img src="{{ profile_user.profile_picture_url }}" alt="{{ profile_user.username }}" class="profile-avatar-large">
+            <div class="profile-details">
+                <h1 class="profile-username">{{ profile_user.username }}</h1>
+                <p class="profile-bio">{{ profile_user.bio }}</p>
+                <div class="profile-stats">
+                    <div class="stat">
+                        <span class="stat-count">{{ profile_user.posts_count }}</span>
+                        <span class="stat-label">Posts</span>
+                    </div>
+                    <div class="stat">
+                        <a href="{% url 'followers' profile_user.username %}" class="stat-link">
+                            <span class="stat-count" data-followers-count>{{ profile_user.followers_count }}</span>
+                            <span class="stat-label">Followers</span>
+                        </a>
+                    </div>
+                    <div class="stat">
+                        <a href="{% url 'following' profile_user.username %}" class="stat-link">
+                            <span class="stat-count" data-following-count>{{ profile_user.following_count }}</span>
+                            <span class="stat-label">Following</span>
+                        </a>
+                    </div>
+                </div>
+                {% if profile_user == request.user %}
+                <a href="{% url 'edit_profile' %}" class="btn btn-primary">Edit Profile</a>
+                {% else %}
+                <button class="btn btn-primary btn-follow-profile {% if is_following %}following{% endif %}" data-username="{{ profile_user.username }}">
+                    {% if is_following %}Following{% else %}Follow{% endif %}
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-content">
+        <div class="profile-posts">
+            <h2>Posts</h2>
+            {% if posts %}
+            <div class="posts-grid">
+                {% for post in posts %}
+                <div class="post-grid-item" data-post-id="{{ post.id }}">
+                    {% if post.content_type == 'image' and post.image %}
+                    <img src="{{ post.image.url }}" alt="Post" class="grid-post-image">
+                    {% elif post.content_type == 'video' and post.video %}
+                    <video class="grid-post-video">
+                        <source src="{{ post.video.url }}" type="video/mp4">
+                    </video>
+                    {% else %}
+                    <div class="grid-post-text">
+                        <p>{{ post.content|truncatewords:10 }}</p>
+                    </div>
+                    {% endif %}
+                    <div class="grid-post-overlay">
+                        <div class="grid-post-stats">
+                            <span><i class="fas fa-heart"></i> {{ post.likes_count }}</span>
+                            <span><i class="fas fa-comment"></i> {{ post.comments_count }}</span>
+                        </div>
+                        {% if post.user == request.user %}
+                        <a href="{% url 'delete_post' post.id %}" class="btn-delete-post" data-post-id="{{ post.id }}">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-images fa-3x"></i>
+                <h2>No posts yet</h2>
+                <p>{% if profile_user == request.user %}Create your first post to get started!{% else %}This user hasn't posted anything yet.{% endif %}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

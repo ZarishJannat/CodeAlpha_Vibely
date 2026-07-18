@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Search - Vibely{% endblock %}
+
+{% block content %}
+<div class="search-container">
+    <div class="search-header">
+        <h1>Search</h1>
+        <form action="{% url 'search' %}" method="GET" class="search-form">
+            <input type="text" name="q" placeholder="Search users..." value="{{ query }}" class="search-input">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+
+    <div class="search-results">
+        {% if query %}
+        <h2>Results for "{{ query }}"</h2>
+        {% if users %}
+        <div class="users-list">
+            {% for user in users %}
+            <div class="user-item">
+                <img src="{{ user.profile_picture_url }}" alt="{{ user.username }}" class="user-avatar">
+                <div class="user-info">
+                    <a href="{% url 'profile' user.username %}" class="user-username">{{ user.username }}</a>
+                    <p class="user-bio">{{ user.bio|truncatewords:10 }}</p>
+                    <div class="user-stats">
+                        <span>{{ user.followers_count }} followers</span>
+                        <span>{{ user.posts_count }} posts</span>
+                    </div>
+                </div>
+                <button class="btn-follow" data-username="{{ user.username }}">Follow</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-search fa-3x"></i>
+            <h2>No users found</h2>
+            <p>Try a different search term</p>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-search fa-3x"></i>
+            <h2>Search for users</h2>
+            <p>Enter a username to find people to follow</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
